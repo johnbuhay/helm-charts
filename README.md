@@ -84,6 +84,18 @@ not removed on `helm uninstall` unless a delete policy says so.
 | `test/configs/` | `ct`, yamllint and kind configuration. |
 | `.github/workflows/` | Lint, render tests, README freshness, kind install, publish. |
 
+## Docs
+
+| Doc | Read it for |
+|---|---|
+| [helm-pkg-and-push-design.md](docs/helm-pkg-and-push-design.md) | An Artifactory chart-delivery script: its strategies, order of operations and interface |
+| [helm-pkg-and-push-howto.md](docs/helm-pkg-and-push-howto.md) | How to deliver a chart with it, and what each log message means |
+| [helm-pkg-and-push-review.md](docs/helm-pkg-and-push-review.md) | Review of it, with reproduced evidence and what to fix first |
+
+These describe a script kept outside this repository. They are here as reference
+for the versioning strategy it uses, which is the same idea the publish workflow
+relies on: the chart version decides what gets released.
+
 ## Develop
 
 Install the pinned tools, then run the checks CI runs:
