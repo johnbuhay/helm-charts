@@ -1,9 +1,42 @@
 apiVersion: v1
 entries:
+  generic:
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: added
+          description: Resources render as ordered items of a Kubernetes List.
+        - kind: added
+          description: Per-entry wrapper for enabled, templating and Helm hook controls.
+        - kind: added
+          description: commonLabels, commonAnnotations and defaultNamespace.
+        - kind: added
+          description: Validation that names the offending index when a manifest is incomplete.
+    apiVersion: v2
+    appVersion: 1.0.0
+    created: "2026-12-22T00:36:40.57650221Z"
+    description: Renders fully defined Kubernetes manifests, in order, as the items
+      of a List.
+    digest: 9d8db400246a4ff9d5e090d3136bf41ee9f08f366287ec3b3a0c74560c541691
+    home: https://github.com/johnbuhay/helm-charts
+    keywords:
+    - manifests
+    - passthrough
+    - list
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: johnbuhay
+      url: https://github.com/johnbuhay
+    name: generic
+    sources:
+    - https://github.com/johnbuhay/helm-charts
+    type: application
+    urls:
+    - https://github.com/johnbuhay/helm-charts/releases/download/generic-1.0.0/generic-1.0.0.tgz
+    version: 1.0.0
   metricbeat:
   - apiVersion: v1
     appVersion: 6.3.2
-    created: 2018-07-26T04:20:01.4961833Z
+    created: "2018-07-26T04:20:01.4961833Z"
     description: A Helm chart to collect Kubernetes metrics with metricbeat
     digest: 9e534e5455ded37f1b94ff7ba3d0d582cbf9ec7eb881cfe870b3c9cbb9e5e987
     home: https://www.elastic.co/products/beats/metricbeat
@@ -17,4 +50,4 @@ entries:
     urls:
     - https://github.com/jnbnyc/helm-charts/releases/download/0.1.0-1/metricbeat-0.1.0-1.tar.gz
     version: 0.1.0-1
-generated: 2018-07-26T04:20:01.4937423Z
+generated: "2026-12-22T00:36:40.57651096Z"
