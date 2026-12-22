@@ -30,6 +30,13 @@ func fixture(chart, name string) string {
 	return filepath.Join("..", "charts", chart, "ci", name+"-values.yaml")
 }
 
+// testFixture returns the path to a values file under test/fixtures. These
+// are cases that must not be installed, so they cannot live in a chart's ci/
+// directory, which ct install runs against a real cluster.
+func testFixture(name string) string {
+	return filepath.Join("fixtures", name+"-values.yaml")
+}
+
 // renderTemplate renders exactly one template of a chart and returns its
 // YAML. The error is returned rather than raised so that tests can assert on
 // templates that are expected to be absent or to call fail.

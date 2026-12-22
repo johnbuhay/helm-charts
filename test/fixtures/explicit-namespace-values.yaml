@@ -1,0 +1,19 @@
+# Render-only. This deliberately pins a resource to a namespace that need not
+# exist, so it must not live under charts/generic/ci/: ct install creates its
+# own namespace per case and would fail trying to place the object in one the
+# cluster does not have. That is exactly what broke CI once.
+defaultNamespace: true
+resources:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: pinned
+      namespace: somewhere-else
+    data:
+      key: value
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: unpinned
+    data:
+      key: value

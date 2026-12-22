@@ -1,6 +1,8 @@
 package test
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -162,8 +164,67 @@ func TestGenericCommonMetadata(t *testing.T) {
 		"a label set on the resource must win over commonLabels")
 	require.Equal(t, "platform", own.Labels["app.kubernetes.io/part-of"],
 		"other common labels must still be merged in")
-	require.Equal(t, "explicit", own.Namespace,
-		"defaultNamespace must not overwrite an explicit namespace")
+}
+
+// defaultNamespace fills in only where the resource is silent. The fixture
+// for this is render-only: see test/fixtures for why it cannot be a ci case.
+func TestGenericDefaultNamespaceDoesNotOverride(t *testing.T) {
+	t.Parallel()
+
+	l := renderList(t, []string{testFixture("explicit-namespace")})
+	require.Len(t, l.Items, 2)
+
+	byName := map[string]string{}
+	for _, item := range l.Items {
+		meta := item["metadata"].(map[string]interface{})
+		namespace, _ := meta["namespace"].(string)
+		byName[meta["name"].(string)] = namespace
+	}
+
+	require.Equal(t, "somewhere-else", byName["pinned"],
+		"defaultNamespace must not overwrite a namespace the resource sets")
+	require.Equal(t, testNamespace, byName["unpinned"],
+		"defaultNamespace must fill in where the resource is silent")
+}
+
+// A ci/ fixture is installed by ct install into a namespace it creates per
+// case, so a resource pinned to a namespace fails the install. Keep that
+// mistake out of ci/ rather than rediscovering it in CI.
+func TestCIFixturesDoNotPinNamespaces(t *testing.T) {
+	t.Parallel()
+
+	paths, err := filepath.Glob(filepath.Join("..", "charts", "*", "ci", "*.yaml"))
+	require.NoError(t, err)
+	require.NotEmpty(t, paths, "expected to find ci fixtures")
+
+	for _, path := range paths {
+		t.Run(filepath.Base(filepath.Dir(filepath.Dir(path)))+"/"+filepath.Base(path), func(t *testing.T) {
+			t.Parallel()
+
+			raw, err := os.ReadFile(path)
+			require.NoError(t, err)
+
+			var values struct {
+				Resources []map[string]interface{} `json:"resources"`
+			}
+			require.NoError(t, yaml.Unmarshal(raw, &values))
+
+			for i, entry := range values.Resources {
+				manifest := entry
+				if wrapped, ok := entry["resource"].(map[string]interface{}); ok {
+					manifest = wrapped
+				}
+
+				meta, ok := manifest["metadata"].(map[string]interface{})
+				if !ok {
+					continue
+				}
+
+				require.Empty(t, meta["namespace"],
+					"resources[%d] pins a namespace, which ct install cannot create", i)
+			}
+		})
+	}
 }
 
 // A disabled entry disappears, and templating can be turned off for one

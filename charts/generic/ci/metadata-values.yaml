@@ -16,7 +16,6 @@ resources:
     kind: ConfigMap
     metadata:
       name: keeps-its-own
-      namespace: explicit
       labels:
         team: platform
     data:
