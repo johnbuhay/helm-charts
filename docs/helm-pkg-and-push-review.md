@@ -12,6 +12,10 @@ so. Artifactory was not contacted, so no HTTP path was exercised end to end.
 
 See [the design doc](helm-pkg-and-push-design.md) for what it is meant to do.
 
+**Status: every finding below was fixed on 2026-12-21.** The review is kept as the record of what
+was wrong and how each claim was established. The design doc and how-to describe the script as it
+now stands.
+
 ## Summary
 
 The design is sound and, in places, better than what replaced it. Using the SemVer hyphen to route
@@ -23,18 +27,18 @@ request feedback rather than a failed release. Both ideas are worth keeping.
 The implementation is where the problems are. One of them, H1, will mis-publish a chart scaffolded
 by `helm create`, and it does so quietly.
 
-| # | Severity | Finding |
-|---|---|---|
-| H1 | High | Version is read from the first line containing "version", often a comment |
-| H2 | High | `ARTIFACTORY_URL` is required but never validated |
-| H3 | High | API key is passed as a command-line argument, and re-sent across redirects |
-| M1 | Medium | The checksum skip never fires on the pre-release path |
-| M2 | Medium | `exit 401` is reported as exit code 145 |
-| M3 | Medium | `SKIP_DEP_UPDATE` is ignored whenever `USE_HELM3` is set |
-| M4 | Medium | Change detection on master looks only one commit back |
-| M5 | Medium | `grep -q -` is an ambiguous pattern and misclassifies under some greps |
-| M6 | Low-Medium | No `set -u`, so every unset variable degrades silently |
-| L1-L6 | Low | Dead code, misleading messages, stale references, portability |
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| H1 | High | Version is read from the first line containing "version", often a comment | Anchored parse, plus a SemVer check that refuses anything else |
+| H2 | High | `ARTIFACTORY_URL` is required but never validated | Validated with the other three |
+| H3 | High | API key is passed as a command-line argument, and re-sent across redirects | `--password-stdin`, and redirects no longer followed |
+| M1 | Medium | The checksum skip never fires on the pre-release path | `check_for_version` now runs on every push path |
+| M2 | Medium | `exit 401` is reported as exit code 145 | Exit 3, with the status in the message |
+| M3 | Medium | `SKIP_DEP_UPDATE` is ignored whenever `USE_HELM3` is set | Condition untangled; `USE_HELM3` replaced by `HELM_BIN` |
+| M4 | Medium | Change detection on trunk can miss a multi-commit push | `CI_BEFORE_SHA` override, `HEAD~1` as fallback |
+| M5 | Medium | `grep -q -` is an ambiguous pattern and misclassifies under some greps | `case` statement, no subprocess |
+| M6 | Low-Medium | No `set -u`, so every unset variable degrades silently | `set -euo pipefail` |
+| L1-L7 | Low | Dead code, misleading messages, stale references, portability | All addressed; see below |
 
 ## High
 
@@ -174,16 +178,23 @@ Add parentheses to express whichever behaviour was intended.
 
 ### M4. On master, only the last commit is examined
 
-Line 213 compares `HEAD` with `HEAD~1`. The author flagged this in a comment, and it is worth
-restating as a user-facing risk: a merge commit, or a push containing several commits, can carry a
-chart change that is not present in the final step. The script then prints
-`Skipping; No change ... detected.` and exits **0**.
+Line 213 compares `HEAD` with `HEAD~1`. The author flagged this in a comment. The risk is narrower
+than it first looks, and an earlier draft of this review overstated it.
 
-A missed release looks exactly like a successful no-op. That is the worst shape for this failure.
+**Verified** in a scratch repository:
 
-The branch path does not share the problem, because it compares against `origin/master` rather
-than a single commit. Using a three-dot diff against the merge base, or diffing against the
-previous release tag, would make the master path as robust.
+- **Squash merge: safe.** One commit, and `HEAD~1` is the commit before it.
+- **Merge commit: safe.** `HEAD~1` is the *first parent*, which is the previous trunk tip, so the
+  diff covers everything the merge brought in. A chart changed on the branch is detected.
+- **Multi-commit push: misses it.** With three commits pushed at once and the chart changed in the
+  first, `git diff --name-only HEAD HEAD~1 -- <chart>/` returns nothing.
+
+In that last case the script prints `Skipping; No change ... detected.` and exits **0**, so a
+missed release looks exactly like a successful no-op. That is the worst shape for the failure, even
+though the path to it is narrow.
+
+The branch path never had the problem, because it compares against `origin/master` rather than a
+single commit.
 
 ### M5. `grep -q -` is an ambiguous pattern
 
@@ -235,15 +246,39 @@ optional variables given defaults first.
   operand unquoted — if the local file were missing, the test becomes a syntax error rather than a
   clean failure.
 
-## What to fix first
+## What was fixed first
 
-1. **H1**, before this runs against any chart made with `helm create`. It is the one defect that
-   produces a wrong artifact name from a correct chart.
+1. **H1**, before this ran against any chart made with `helm create`. It was the one defect that
+   produced a wrong artifact name from a correct chart. The fix anchors the parse *and* refuses a
+   version that is not SemVer, so a future parsing mistake fails loudly instead of publishing.
 2. **H3**, because a leaked key is not recoverable by re-running anything.
-3. **M4**, because it fails silently and successfully.
+3. **M4**, because it failed silently and successfully.
 4. **H2** and **M6** together, as one change: validate what is required, then turn on `set -u`.
 
-M1, M2, M3 and M5 are each a line or two and can ride along.
+M1, M2, M3 and M5 were each a line or two and rode along.
+
+### Verified after the fix
+
+Run against a stub Artifactory and a stub helm, with the chart being the same `helm create`
+scaffold that triggered H1:
+
+| Case | Result |
+|---|---|
+| Version read from the scaffold | `0.1.0`, was `Application` |
+| Pre-release on a branch | Delivered to `helm-snapshots-local` |
+| Release on trunk, version free | Delivered to `helm-local` |
+| Release on trunk, version taken | `FATAL: ... exists already`, exit 2 |
+| Pre-release on trunk | `FATAL: ... is a pre-release`, exit 2 |
+| Release on a branch, version free | `is available`, nothing pushed, exit 0 |
+| Release on a branch, version taken | `FATAL: ... exists already`, exit 2 |
+| Credentials rejected | `FATAL: Artifactory rejected the credentials (HTTP 401)`, exit 3 |
+| Non-SemVer version | `FATAL: ... is not SemVer`, exit 1 |
+| Unchanged chart | `Skipping; No change`, exit 0 |
+| Identical archive already published | `Skipping push, same Chart exists` |
+| `SKIP_DEP_UPDATE` with dependencies declared | Dependency update skipped |
+
+Not covered: no request ever reached a real Artifactory, so the upload path, the checksum headers
+and the storage API response shape are still only exercised against a stub.
 
 ## Worth keeping if this is ever rewritten
 
