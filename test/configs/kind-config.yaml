@@ -1,0 +1,11 @@
+# Cluster used by `ct install` in CI.
+# One control plane and two workers: small enough to start inside a
+# GitHub-hosted runner, with more than one node so a chart carrying spread
+# or anti-affinity rules can actually schedule.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: helm-testing
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker

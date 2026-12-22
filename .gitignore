@@ -1,0 +1,15 @@
+# Packaged charts and generated repository index
+dist/
+*.tgz
+index.yaml
+
+# Local chart dependencies
+charts/*/charts/
+charts/*/Chart.lock
+
+# Go test artifacts
+test/coverage.out
+
+# Editor and OS noise
+.DS_Store
+*.swp

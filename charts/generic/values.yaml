@@ -1,0 +1,73 @@
+# -- Overrides the chart name used for the List's own name.
+nameOverride: ""
+# -- Overrides the List's name, ignoring the release name.
+fullnameOverride: ""
+
+# -- Run every resource through `tpl`, so a manifest may reference release
+# context such as `{{ .Release.Namespace }}`. Turn this off for manifests
+# that legitimately contain Go template syntax of their own, such as a
+# Grafana dashboard or a Prometheus alerting rule, or set `templating: false`
+# on the individual entry.
+templating: true
+
+# -- Set `metadata.namespace` to the release namespace on any resource that
+# does not set one. Leave this off if the list contains cluster-scoped
+# resources, which must not carry a namespace.
+defaultNamespace: false
+
+# -- Labels merged into every resource. A label the resource sets itself wins.
+commonLabels: {}
+
+# -- Annotations merged into every resource. An annotation the resource sets
+# itself wins.
+commonAnnotations: {}
+
+# -- Fully defined Kubernetes manifests, rendered in order as the items of a
+# single List. Each entry must have `apiVersion`, `kind` and `metadata.name`;
+# the chart fails the render with the offending index if one does not.
+#
+# An entry may instead be a wrapper carrying chart-level controls next to a
+# `resource:` key: `enabled` to toggle it, `templating` to opt out of `tpl`,
+# and `hook`, `hookWeight` and `hookDeletePolicy` to make it a Helm hook. A
+# hook is emitted as its own document rather than as a List item, because
+# Helm only reads hook annotations at the top level of a document.
+# @raw
+# ```yaml
+# resources:
+#   # Plain manifest, used verbatim.
+#   - apiVersion: v1
+#     kind: ConfigMap
+#     metadata:
+#       name: app-config
+#     data:
+#       key: value
+#
+#   # Wrapped, so it can be switched off without being deleted.
+#   - enabled: false
+#     resource:
+#       apiVersion: v1
+#       kind: Secret
+#       metadata:
+#         name: app-secret
+#       stringData:
+#         token: replace-me
+#
+#   # Wrapped as a hook, so it runs before the rest and in weight order.
+#   - hook: pre-install,pre-upgrade
+#     hookWeight: -5
+#     hookDeletePolicy: before-hook-creation
+#     resource:
+#       apiVersion: batch/v1
+#       kind: Job
+#       metadata:
+#         name: migrate
+#       spec:
+#         template:
+#           spec:
+#             restartPolicy: Never
+#             containers:
+#               - name: migrate
+#                 image: busybox:1.36
+#                 command: ["true"]
+# ```
+resources: []

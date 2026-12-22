@@ -1,0 +1,23 @@
+# Common metadata is merged in, and the resource's own values win.
+commonLabels:
+  app.kubernetes.io/part-of: platform
+  team: sre
+commonAnnotations:
+  example.com/source: helm
+defaultNamespace: true
+resources:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: inherits-everything
+    data:
+      key: value
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: keeps-its-own
+      namespace: explicit
+      labels:
+        team: platform
+    data:
+      key: value

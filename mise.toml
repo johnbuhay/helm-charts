@@ -1,0 +1,13 @@
+# Tool versions for this repository. `mise install` gives you the same
+# versions CI uses.
+#
+# helm-docs is pinned because different versions render the generated README
+# differently, which shows up as a spurious diff in the docs check. Bump it
+# here and in .github/workflows/pr-test.yml together, and regenerate the
+# READMEs in the same commit.
+[tools]
+helm = "4.1.4"
+helm-ct = "3.15.0"
+helm-docs = "1.16.1"
+kind = "latest"
+go = "1.27"

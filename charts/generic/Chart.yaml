@@ -1,0 +1,33 @@
+apiVersion: v2
+name: generic
+description: Renders fully defined Kubernetes manifests, in order, as the items of a List.
+type: application
+
+version: 1.0.0
+appVersion: "1.0.0"
+
+kubeVersion: ">=1.21.0-0"
+
+home: https://github.com/johnbuhay/helm-charts
+sources:
+  - https://github.com/johnbuhay/helm-charts
+
+keywords:
+  - manifests
+  - passthrough
+  - list
+
+maintainers:
+  - name: johnbuhay
+    url: https://github.com/johnbuhay
+
+annotations:
+  artifacthub.io/changes: |
+    - kind: added
+      description: Resources render as ordered items of a Kubernetes List.
+    - kind: added
+      description: Per-entry wrapper for enabled, templating and Helm hook controls.
+    - kind: added
+      description: commonLabels, commonAnnotations and defaultNamespace.
+    - kind: added
+      description: Validation that names the offending index when a manifest is incomplete.

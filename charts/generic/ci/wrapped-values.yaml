@@ -1,0 +1,35 @@
+# Wrapper entries: one disabled, one opting out of templating, one hook.
+templating: true
+resources:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: plain
+    data:
+      key: value
+  - enabled: false
+    resource:
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: switched-off
+      data:
+        key: value
+  - templating: false
+    resource:
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: raw-template
+      data:
+        dashboard: "{{ not_a_helm_variable }}"
+  - hook: pre-install,pre-upgrade
+    hookWeight: -5
+    hookDeletePolicy: before-hook-creation
+    resource:
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: runs-first
+      data:
+        key: value

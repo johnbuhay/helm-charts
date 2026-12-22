@@ -1,0 +1,21 @@
+# Several resources of the same kind. Their order in the List must match the
+# order given here.
+resources:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: first
+    data:
+      position: "1"
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: second
+    data:
+      position: "2"
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: third
+    data:
+      position: "3"

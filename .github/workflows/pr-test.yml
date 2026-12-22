@@ -1,0 +1,160 @@
+name: Test charts
+
+# Every job here has a local equivalent, so a green `make verify` plus
+# `make install` should predict a green run:
+#   lint     -> make lint
+#   unit     -> make test
+#   docs     -> make docs-check
+#   install  -> make install
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pinned so a new helm-docs release cannot turn a generated README into a
+  # spurious diff. Bump deliberately and regenerate in the same commit.
+  HELM_DOCS_VERSION: "1.16.1"
+  HELM_VERSION: "v4.1.4"
+
+jobs:
+  lint:
+    name: ct lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # ct compares against the target branch, so it needs the history.
+          fetch-depth: 0
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: helm/chart-testing-action@v2
+
+      - name: List changed charts
+        id: list-changed
+        run: |
+          changed=$(ct list-changed --config test/configs/ct-config.yaml)
+          if [ -n "$changed" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Charts changed:"; echo "$changed"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No chart changed."
+          fi
+
+      - name: Lint changed charts
+        if: steps.list-changed.outputs.changed == 'true'
+        run: ct lint --config test/configs/ct-config.yaml
+
+      - name: Lint every chart strictly
+        run: |
+          status=0
+          for chart in charts/*/; do
+            echo "::group::helm lint $chart"
+            helm lint --strict "$chart" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+  unit:
+    name: Render tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: test/go.mod
+          cache-dependency-path: test/go.sum
+
+      - name: go vet
+        run: cd test && go vet ./...
+
+      - name: gofmt
+        run: |
+          cd test
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"; echo "$unformatted"; exit 1
+          fi
+
+      - name: go test
+        run: cd test && go test -race ./...
+
+  docs:
+    name: helm-docs is current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install helm-docs
+        run: |
+          curl -fsSL -o helm-docs.tar.gz \
+            "https://github.com/norwoodj/helm-docs/releases/download/v${HELM_DOCS_VERSION}/helm-docs_${HELM_DOCS_VERSION}_Linux_x86_64.tar.gz"
+          tar -xzf helm-docs.tar.gz helm-docs
+          sudo install -m 0755 helm-docs /usr/local/bin/helm-docs
+          helm-docs --version
+
+      - name: Regenerate and diff
+        run: |
+          helm-docs --chart-search-root charts
+          if ! git diff --exit-code -- charts; then
+            echo
+            echo "A chart README is out of date with its values.yaml."
+            echo "Run 'make docs' and commit the result."
+            exit 1
+          fi
+
+  install:
+    name: ct install on kind
+    runs-on: ubuntu-latest
+    needs: [lint, unit, docs]
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest supported by kubeVersion, and a current release.
+        k8s: ["v1.31.0", "v1.34.0"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: helm/chart-testing-action@v2
+
+      - name: Create cluster
+        uses: helm/kind-action@v1
+        with:
+          node_image: kindest/node:${{ matrix.k8s }}
+          config: test/configs/kind-config.yaml
+          cluster_name: helm-testing
+
+      - name: Install and test every chart
+        run: ct install --config test/configs/ct-config.yaml --all

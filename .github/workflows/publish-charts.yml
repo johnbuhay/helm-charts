@@ -1,0 +1,48 @@
+name: Publish charts
+
+# Packages every chart whose version is not yet released, creates a GitHub
+# release per chart version with the archive attached, and updates
+# index.yaml on the gh-pages branch.
+#
+# The chart version is the gate: chart-releaser skips a version that already
+# has a release, so a change without a Chart.yaml version bump publishes
+# nothing. ct lint fails that case in the pull request first.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-charts
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Package and release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure the committer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v4.1.4
+
+      - name: Release charts
+        uses: helm/chart-releaser-action@v1
+        with:
+          charts_dir: charts
+        env:
+          CR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Keep previously published versions in the index. Removing a chart
+          # from charts/ does not unpublish what was already released.
+          CR_SKIP_EXISTING: "true"

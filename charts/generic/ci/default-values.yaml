@@ -1,0 +1,3 @@
+# Nothing supplied: the chart must render no objects at all, not an empty
+# List that the API server would reject.
+resources: []

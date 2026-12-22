@@ -1,0 +1,31 @@
+# Schema that `ct lint` validates each Chart.yaml against.
+# Keys marked required must be present in every chart in this repository.
+name: str()
+version: str()
+apiVersion: str()
+appVersion: any(str(), num(), required=False)
+description: str()
+type: str(required=False)
+kubeVersion: str(required=False)
+home: str(required=False)
+icon: str(required=False)
+keywords: list(str(), required=False)
+sources: list(str(), required=False)
+deprecated: bool(required=False)
+dependencies: list(include('dependency'), required=False)
+maintainers: list(include('maintainer'), required=False)
+annotations: map(str(), str(), required=False)
+---
+maintainer:
+  name: str()
+  email: str(required=False)
+  url: str(required=False)
+dependency:
+  name: str()
+  version: str()
+  repository: str(required=False)
+  condition: str(required=False)
+  tags: list(str(), required=False)
+  alias: str(required=False)
+  enabled: bool(required=False)
+  import-values: list(any(str(), map()), required=False)

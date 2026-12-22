@@ -1,0 +1,23 @@
+# Configuration for chart-testing (ct).
+#
+# `ct lint` only considers charts whose files changed against target-branch,
+# and fails a chart whose contents changed without a Chart.yaml version bump.
+# That version gate is the reason this file exists: it is what stops a
+# published chart version from being overwritten with different contents.
+---
+target-branch: main
+chart-dirs:
+  - charts
+chart-repos: []
+lint-conf: test/configs/lint-config.yaml
+chart-yaml-schema: test/configs/chart-schema.yaml
+
+# Charts here are skipped by `ct lint` and `ct install`.
+# Add a chart with a reason, never a bare name.
+excluded-charts: []
+
+# Chart.yaml may list maintainers that are not reachable GitHub accounts.
+validate-maintainers: false
+
+# Render with the Kubernetes version the kind job runs.
+check-version-increment: true

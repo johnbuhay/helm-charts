@@ -1,0 +1,33 @@
+{{- /*
+Non-hook resources, as items of a single Kubernetes List, in the order they
+appear in .Values.resources.
+
+Helm's resource builder flattens a List into its items before applying, which
+is what makes this work. Note that Helm then sorts what it applies by kind,
+not by position: order within the list is preserved only among objects of the
+same kind. To order across kinds, make the entries hooks and give them
+weights, which Helm does sort by.
+*/ -}}
+{{- $items := list -}}
+{{- range $index, $entry := .Values.resources -}}
+  {{- $parsed := include "generic.entry" (dict "ctx" $ "index" $index "entry" $entry) | fromYaml -}}
+  {{- if and $parsed.enabled (not $parsed.hook) -}}
+    {{- $rendered := include "generic.manifest" (dict
+          "ctx" $
+          "index" $index
+          "manifest" $parsed.manifest
+          "templating" $parsed.templating
+          "hook" ""
+          "hookWeight" ""
+          "hookDelete" "") | fromYaml -}}
+    {{- $items = append $items $rendered -}}
+  {{- end -}}
+{{- end -}}
+{{- if $items }}
+apiVersion: v1
+kind: List
+metadata:
+  name: {{ include "generic.fullname" . }}
+items:
+{{ toYaml $items | indent 2 }}
+{{- end }}

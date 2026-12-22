@@ -1,0 +1,21 @@
+{{- /*
+Hook resources, each as its own document.
+
+They cannot go inside the List: Helm reads helm.sh/hook annotations per
+rendered document, so an annotation on an item nested in a List is never
+seen and the object would be installed as an ordinary resource instead.
+*/ -}}
+{{- range $index, $entry := .Values.resources -}}
+  {{- $parsed := include "generic.entry" (dict "ctx" $ "index" $index "entry" $entry) | fromYaml -}}
+  {{- if and $parsed.enabled $parsed.hook }}
+---
+{{ include "generic.manifest" (dict
+     "ctx" $
+     "index" $index
+     "manifest" $parsed.manifest
+     "templating" $parsed.templating
+     "hook" $parsed.hook
+     "hookWeight" $parsed.hookWeight
+     "hookDelete" $parsed.hookDelete) }}
+  {{- end -}}
+{{- end -}}

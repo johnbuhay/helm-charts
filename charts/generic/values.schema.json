@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "generic values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resources"],
+  "properties": {
+    "nameOverride": { "type": "string" },
+    "fullnameOverride": { "type": "string" },
+    "templating": { "type": "boolean" },
+    "defaultNamespace": { "type": "boolean" },
+    "commonLabels": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "commonAnnotations": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "resources": {
+      "type": "array",
+      "description": "Fully defined manifests, or wrappers carrying chart controls around one. Contents are validated by the templates, which report the offending index.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "resource": { "type": "object" },
+          "enabled": { "type": "boolean" },
+          "templating": { "type": "boolean" },
+          "hook": { "type": "string" },
+          "hookWeight": { "type": ["integer", "string"] },
+          "hookDeletePolicy": { "type": "string" }
+        }
+      }
+    }
+  }
+}
