@@ -1,0 +1,8 @@
+.DS_Store
+.git/
+*.tmproj
+.idea/
+.vscode/
+
+# Test fixtures are not part of the packaged chart
+ci/

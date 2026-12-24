@@ -1,0 +1,22 @@
+apiVersion: v2
+name: web
+description: Serve a configurable static page with unprivileged NGINX
+type: application
+
+version: 0.1.0
+appVersion: "1.29.3"
+
+kubeVersion: ">=1.21.0-0"
+
+home: https://github.com/johnbuhay/helm-charts
+sources:
+  - https://github.com/johnbuhay/helm-charts
+
+keywords:
+  - nginx
+  - static
+  - web
+
+maintainers:
+  - name: johnbuhay
+    url: https://github.com/johnbuhay

@@ -1,8 +1,8 @@
 name: Publish charts
 
 # Packages every chart whose version is not yet released, creates a GitHub
-# release per chart version with the archive attached, and updates
-# index.yaml on the gh-pages branch.
+# release per chart version with the archive attached, updates index.yaml on
+# the gh-pages branch and writes a JSON copy of it beside it.
 #
 # The chart version is the gate: chart-releaser skips a version that already
 # has a release, so a change without a Chart.yaml version bump publishes
@@ -46,3 +46,7 @@ jobs:
           # Keep previously published versions in the index. Removing a chart
           # from charts/ does not unpublish what was already released.
           CR_SKIP_EXISTING: "true"
+
+      # Runs even when nothing was released, so a re-run repairs a stale copy.
+      - name: Publish index.json
+        run: scripts/publish-index-json.sh

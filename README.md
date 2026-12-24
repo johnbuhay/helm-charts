@@ -5,6 +5,7 @@ Helm charts published to <https://johnbuhay.github.io/helm-charts/>.
 | Chart | Description |
 |---|---|
 | [generic](charts/generic) | Renders fully defined Kubernetes manifests, in order, as the items of a List. |
+| [web](charts/web) | Serves a configurable static page with unprivileged NGINX. |
 
 ## Use
 
@@ -14,6 +15,9 @@ helm repo update johnbuhay
 helm search repo johnbuhay --versions
 helm show values johnbuhay/generic
 ```
+
+Browse releases in the [chart directory](https://johnbuhay.github.io/charts/),
+whose source is [johnbuhay/charts](https://github.com/johnbuhay/charts).
 
 ## The generic chart
 
@@ -82,6 +86,7 @@ not removed on `helm uninstall` unless a delete policy says so.
 | `charts/<name>/ci/*-values.yaml` | Fixtures. Each one is rendered by the test suite and installed by `ct install`. |
 | `test/` | Go render tests. They run `helm template` and assert on typed Kubernetes objects, with no cluster. |
 | `test/configs/` | `ct`, yamllint and kind configuration. |
+| `scripts/publish-index-json.sh` | Writes `index.json` beside `index.yaml` on `gh-pages`. Run by the publish workflow. |
 | `.github/workflows/` | Lint, render tests, README freshness, kind install, publish. |
 
 ## Docs
@@ -156,5 +161,10 @@ and the release has to be uninstalled and reinstalled. Say so in the
 
 Merging to `main` runs the publish workflow, which packages each chart whose
 version has no release yet, attaches the archive to a per-chart GitHub
-release, and refreshes `index.yaml` on the `gh-pages` branch. Removing a chart
+release, and refreshes `index.yaml` on the `gh-pages` branch. It then writes the
+same index as `index.json` (`scripts/publish-index-json.sh`), which the
+[chart directory](https://johnbuhay.github.io/charts/) reads. Removing a chart
 directory does not unpublish versions that were already released.
+
+`index.json` is rewritten only by this workflow. After editing `index.yaml` on
+`gh-pages` by hand, run **Publish charts** so the two match.

@@ -1,0 +1,19 @@
+# -- Number of Pods. Set to zero to suspend serving.
+replicaCount: 1
+# -- Unprivileged NGINX image listening on port 8080.
+image: nginxinc/nginx-unprivileged:1.29.3-alpine
+# -- Trusted HTML served at /. Stored in a ConfigMap, so keep credentials out of it.
+page: "<h1>Hello from Helm</h1>"
+# -- ClusterIP Service port (1-65535).
+servicePort: 80
+# -- Security context for all containers in the Pod.
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+# -- Security context for the web container.
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
