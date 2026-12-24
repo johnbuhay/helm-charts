@@ -33,21 +33,4 @@ entries:
     urls:
     - https://github.com/johnbuhay/helm-charts/releases/download/generic-1.0.0/generic-1.0.0.tgz
     version: 1.0.0
-  metricbeat:
-  - apiVersion: v1
-    appVersion: 6.3.2
-    created: "2018-07-26T04:20:01.4961833Z"
-    description: A Helm chart to collect Kubernetes metrics with metricbeat
-    digest: 9e534e5455ded37f1b94ff7ba3d0d582cbf9ec7eb881cfe870b3c9cbb9e5e987
-    home: https://www.elastic.co/products/beats/metricbeat
-    icon: https://www.elastic.co/assets/blt6263e629ff423e0d/icon-metricbeat-bb.svg
-    maintainers:
-    - email: jnbuhaynyc@gmail.com
-      name: jnbnyc
-    name: metricbeat
-    sources:
-    - https://www.elastic.co/guide/en/beats/metricbeat/current/index.html
-    urls:
-    - https://github.com/jnbnyc/helm-charts/releases/download/0.1.0-1/metricbeat-0.1.0-1.tar.gz
-    version: 0.1.0-1
 generated: "2026-12-22T00:36:40.57651096Z"
