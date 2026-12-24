@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["replicaCount", "image", "page", "servicePort", "podSecurityContext", "securityContext"],
+  "properties": {
+    "global": {"type": "object"},
+    "replicaCount": {"type": "integer", "minimum": 0},
+    "image": {"type": "string", "pattern": "^\\S+$"},
+    "page": {"type": "string", "minLength": 1},
+    "servicePort": {"type": "integer", "minimum": 1, "maximum": 65535},
+    "podSecurityContext": {"type": "object", "properties": {"runAsNonRoot": {"type": "boolean"}, "seccompProfile": {"type": "object"}}},
+    "securityContext": {"type": "object", "properties": {"allowPrivilegeEscalation": {"type": "boolean"}, "readOnlyRootFilesystem": {"type": "boolean"}, "capabilities": {"type": "object"}}}
+  }
+}

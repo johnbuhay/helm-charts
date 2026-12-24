@@ -2,6 +2,7 @@
 dist/
 *.tgz
 index.yaml
+index.json
 
 # Local chart dependencies
 charts/*/charts/
