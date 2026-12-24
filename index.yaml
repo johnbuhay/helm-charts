@@ -33,4 +33,26 @@ entries:
     urls:
     - https://github.com/johnbuhay/helm-charts/releases/download/generic-1.0.0/generic-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-22T00:36:40.57651096Z"
+  web:
+  - apiVersion: v2
+    appVersion: 1.29.3
+    created: "2026-12-24T02:18:31.466821358Z"
+    description: Serve a configurable static page with unprivileged NGINX
+    digest: 61325107acf479ff4daf9909d8d4b36fef33705712520cb7409522484e04c164
+    home: https://github.com/johnbuhay/helm-charts
+    keywords:
+    - nginx
+    - static
+    - web
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: johnbuhay
+      url: https://github.com/johnbuhay
+    name: web
+    sources:
+    - https://github.com/johnbuhay/helm-charts
+    type: application
+    urls:
+    - https://github.com/johnbuhay/helm-charts/releases/download/web-0.1.0/web-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-12-24T02:18:31.466829159Z"
